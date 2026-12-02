@@ -12,6 +12,37 @@ tel quel : un titre `## [0.9.0] - date`, puis `### À faire avant la mise à jou
 
 ## [Non publié]
 
+## [0.7.0] - 2026-11-26
+
+Cette version ajoute les pièces, l'appairage des prises DIO et des détecteurs depuis stillfox, les badges, le remplacement et le vidage de la centrale, l'assistance par emprunt de compte, et de nouveaux réglages d'alertes.
+
+### Ajouté
+
+- Pièces : un écran « Pièces » pour créer, renommer, ordonner et supprimer les pièces et y ranger vos appareils ; la fiche d'un appareil porte un champ Pièce. Vos pièces existantes sont reprises des noms de vos appareils (« Salon - Mouvement » donne la pièce « Salon »).
+- Ajouter un appareil depuis stillfox : prises commandées DIO, détecteur de mouvement et détecteur d'inondation, avec des assistants pas à pas ; retrait d'une prise DIO associée par stillfox.
+- Badges : apprendre et supprimer un badge depuis l'écran « Badges ».
+- Remplacer la centrale d'un site : assistant en cinq étapes (nouvelle centrale, bascule, réappairage des appareils, réécriture des scénarios).
+- Vider une centrale qui a déjà servi, à la déclaration d'un site ou depuis les réglages de la centrale.
+- Mes alertes : deux réglages de changement de niveau, « depuis le site ou l'appli » (activé par défaut) et « par un scénario » ; les messages reprennent les libellés de myfox.me. Les alarmes d'inondation et de panne de congélateur sont alertées.
+- Courbe de luminosité du capteur température et luminosité (TA 4007), sur l'Accueil et la page « Courbe ».
+- Réglages d'un IntelliTAG : l'écran précise que l'enregistrement réécrit tous ses réglages.
+- Assistance : un administrateur peut emprunter votre compte 15 minutes pour vous aider, avec un motif ; vous le voyez dans « Mon compte », rubrique « Accès de l'assistance », et pouvez être prévenu par courriel.
+- Administration : rattacher une centrale à un site, liste des comptes paginée et recherchable, budgets d'alertes par foyer, nom affiché de l'expéditeur des courriels d'alerte, relais des caméras, indicateur « SN1 discordant ».
+- Import : le détail des éléments non lus est listé.
+- Page « Passerelle » : lien « Comment rediriger ma centrale vers stillfox ? ». Guide DNS complété pour les routeurs qui filtrent le port 53.
+- Nouvel en-tête en rail de verre flottant teinté par le niveau de protection.
+- Les commandes d'ajout et de retrait sont grisées d'avance, avec leur raison, quand le serveur ne les autorise pas.
+- Installation : la signature des versions publiées est vérifiée (minisign est requis).
+
+### Corrigé
+
+- Les prises DIO de modèle 18 et 20 sont commandables, utilisables dans un scénario et reconnues dans « Reconnaître mes appareils ».
+- Une centrale rattachée ne réapparaît plus « à traiter » dans les appareils en attente ; les centrales de plus de préfixes réseau sont reconnues.
+- Le bandeau « Demande approuvée » ou « Demande refusée » reste affiché jusqu'à sa fermeture.
+- Le détecteur de mouvement s'ajoute de bout en bout.
+- IntelliTAG : le recalibrage n'est plus proposé à un appareil qui ne détecte que les chocs.
+- Les infobulles des boutons-icônes ne débordent plus de la fenêtre.
+- La reprise des scénarios, l'activation d'un scénario et les messages de changement de niveau sont fiabilisés ; ces messages ne citent plus l'adresse électronique du compte auteur.
 ## [0.6.5] - 2026-11-25
 
 Cette version corrige l'affichage de la centrale après un rattachement et complète l'aide sur la redirection DNS.

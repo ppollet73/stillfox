@@ -23,20 +23,35 @@ Chaque release joint quatre fichiers : `docker-compose.yml`, `.env.example`, `st
 `empreintes.sha256`. Le `docker-compose.yml` est générique : il ne construit rien (il tire les images publiques), ne
 demande aucune variable et ne fixe que le sous-réseau interne de ses deux conteneurs.
 
+## La clé de signature des releases
+
+Chaque release publie `empreintes.sha256` accompagné de sa signature `empreintes.sha256.minisig`, faite avec
+[minisign](https://jedisct1.github.io/minisign/). La clé publique de vérification est :
+
+```
+RWQpAotvkrFs5GV0F2IPfl3briCyLEp2eOT8hoNtgtP8GC/IzRTC8fBl
+```
+
+C'est la même que celle écrite dans `stillfox.sh` (ligne `CLE_PUBLIQUE_MINISIGN`) : comparez-les. Installez minisign
+(`sudo apt install minisign` sous Debian ou Ubuntu, `brew install minisign` sous macOS). Le script refuse d'aller plus loin
+si la signature manque ou ne correspond pas : c'est elle qui garantit que `empreintes.sha256`, et donc le compose et les
+images, viennent bien de l'auteur.
+
 ## En trois commandes (le script)
 
 Le script `stillfox.sh` fait l'installation, la mise à jour et le retour arrière. Il se lance **sur le serveur** (en SSH)
 ou, pour un essai sur votre PC, dans le terminal de Linux ou de macOS ; sous Windows, dans WSL (Docker Desktop en dépend
-déjà). Il a besoin de Docker, de `curl` et de `bash` 4 ou plus, et se lance en **root** (`sudo`). Il n'y a pas de
+déjà). Il a besoin de Docker, de `curl`, de `minisign` et de `bash` 4 ou plus, et se lance en **root** (`sudo`). Il n'y a pas de
 `curl … | sh` : on télécharge, on contrôle l'empreinte, puis on lance.
 
 ```sh
-curl -fsSL --remote-name-all https://github.com/ppollet73/stillfox/releases/latest/download/stillfox.sh https://github.com/ppollet73/stillfox/releases/latest/download/empreintes.sha256
+curl -fsSL --remote-name-all https://github.com/ppollet73/stillfox/releases/latest/download/stillfox.sh https://github.com/ppollet73/stillfox/releases/latest/download/empreintes.sha256 https://github.com/ppollet73/stillfox/releases/latest/download/empreintes.sha256.minisig
+minisign -V -P "<la clé publique ci-dessus>" -m empreintes.sha256
 grep ' stillfox.sh$' empreintes.sha256 | sha256sum -c
 sudo bash stillfox.sh installer
 ```
 
-La deuxième commande doit afficher `stillfox.sh: OK` ; sinon n'allez pas plus loin. (Sous macOS, `shasum -a 256 -c` à la place
+La deuxième commande doit afficher `Signature and comment signature verified`, la troisième `stillfox.sh: OK` ; sinon n'allez pas plus loin. (Sous macOS, `shasum -a 256 -c` à la place
 de `sha256sum -c`.) Le script pose alors ses questions, ou prend des options : `--mode serveur` (nom de domaine, HTTPS par Caddy)
 ou `--mode local` (Docker de ce PC, site sur `http://localhost`), `--domaine exemple.fr`, `--dossier`, `--version vX.Y.Z`,
 `--oui` (sans question).
@@ -170,11 +185,12 @@ sont illisibles. Les clés de `secrets/generes` vivent dans le dossier d'install
 
 ## 4. Télécharger les fichiers et contrôler les empreintes
 
-Depuis la page de la release choisie, téléchargez `docker-compose.yml` et `empreintes.sha256` dans `/opt/stillfox` (adaptez
-l'adresse à la version voulue). Puis contrôlez le compose :
+Depuis la page de la release choisie, téléchargez `docker-compose.yml`, `empreintes.sha256` et `empreintes.sha256.minisig`
+dans `/opt/stillfox` (adaptez l'adresse à la version voulue). Vérifiez d'abord la signature, puis contrôlez le compose :
 
 ```sh
 cd /opt/stillfox
+minisign -V -P "<la clé publique de la section « La clé de signature des releases »>" -m empreintes.sha256
 grep ' docker-compose.yml$' empreintes.sha256 | sha256sum -c
 ```
 
@@ -481,6 +497,14 @@ l'appareil (Pi-hole, AdGuard, NAS…). Puis débranchez la centrale quelques sec
 pas prise en compte et stillfox ne verra jamais votre centrale : revoyez la règle DNS et le DNS donné par la box. (Une fois la
 centrale rattachée à stillfox, et si le relais vers Somfy est actif pour elle, stillfox transmet ses échanges aux serveurs de
 Somfy : myfox.me et l'application la revoient alors connectée. Faites donc l'import avant la redirection.)
+
+**Risque résiduel : le repli de la centrale vers un DNS public.** Si son DNS tarde à répondre, la centrale peut se rabattre
+sur un DNS public (`8.8.8.8`) et se reconnecter aux serveurs de Somfy au lieu de stillfox. Avec un routeur qui filtre
+(OpenWrt, pfSense, OPNsense, routeurs Asus), on l'empêche par une règle : « port 53 sortant de la centrale, autorisé vers le
+seul résolveur qui répond aux deux noms, refusé ailleurs » (le détail est dans le guide DNS du site, rubrique Aide). Un foyer
+sans routeur qui filtre (la plupart des box d'opérateur) garde ce risque : le repli est rare, et sans dommage en mode
+relais jusqu'au 31/03/2027 : la centrale reste chez Somfy, vous perdez seulement ses trames de la période, et elle revient
+chez stillfox après un cycle secteur ou quand sa connexion tombe.
 
 **Mode local : ne redirigez jamais le port 8888 de votre box vers cette instance.** Une centrale rattachée sans adresse
 publique est admise depuis toute adresse privée : rediriger le port 8888 depuis Internet l'exposerait à n'importe quel
