@@ -10,7 +10,106 @@ les sections des versions comprises entre celle en service (exclue) et celle vis
 affiche les notes et s'arrête sans rien couper, jusqu'à ce qu'on le relance avec `--gestes-faits`. Exemple, à ne pas recopier
 tel quel : un titre `## [0.9.0] - date`, puis `### À faire avant la mise à jour` et `- Ajoutez telle ligne au Caddyfile.`
 
-## [Non publié]
+## [0.8.0] - 2026-12-04
+
+### Ajouté
+
+- Réglages du capteur TAG comme sur myfox.me : un niveau ne se règle que s'il est actif, et activer le capteur en
+  « Protection désactivée » demande une confirmation, car il peut y déclencher une vraie alarme.
+- Reconnaissance d'une DIO : « Agir sur myfox.me » peut aussi allumer puis éteindre la DIO sur le compte myfox.me, avec
+  les identifiants saisis pour la séance, jamais gardés.
+- Actions sur myfox.me : le titulaire autorise, pour 1 à 7 jours, des actions réalisées pour lui sur myfox.me, laisse ses
+  identifiants le temps de l'autorisation et lance un essai de réglage d'un IntelliTAG, avec compte rendu. L'écran est dans
+  Mon compte, Paramètres avancés.
+- Changement de titulaire du foyer depuis « Mon compte » : proposition valable 7 jours, acceptée par le compte proposé.
+- Réglages de la centrale modifiables : protection, temporisations d'entrée et de sortie, durée de la sirène, mode
+  silencieux, alerte de brouillage.
+- Lecteurs de badges : ajout et retrait d'un lecteur NFC, activation ou désactivation d'un badge, dernier passage affiché.
+- Sirène intérieure : ajout depuis « Ajouter un appareil ».
+- Détecteur d'inondation : signalisation sonore et envoi par niveau de protection.
+- Détecteur de panne de congélateur : choix de la consigne, −12 °C ou −18 °C.
+- Photos des caméras : médiathèque, copie des photos en mode relais si le foyer l'accepte, bouton « Prendre une photo » en
+  mode local.
+- Journal des trames : une caméra relayée peut être choisie comme source.
+- Alertes : tout désarmement prévient les contacts abonnés ; alerte « Centrale hors ligne » quand la centrale reste muette
+  30 minutes ; état « liaison incertaine » sur la pastille Internet ; alerte Pushover à l'exploitant quand les courriels
+  d'alerte ne partent plus.
+- Administration : renvoi de l'e-mail perdu depuis la fiche d'un compte, fiche de compte refaite, suppression depuis la
+  liste des comptes, interrupteur « Vidage » (éteint par défaut).
+- Niveau de protection grisé, avec la raison, quand le serveur n'ouvre pas les ordres.
+- Reconnaissance d'une DIO par scénario temporaire sur myfox.me, choisie par défaut.
+- Scénarios : encart « Emplacements dans la centrale » et réenregistrement d'un scénario sur myfox.me.
+- Import : journal de chaque import et rejeu gardé dans le paquet.
+- Couleurs adaptées au daltonisme (réglage dans le menu du thème).
+- Le bouton « Piles » clignote tant qu'un changement de pile reste à confirmer.
+- Appairage d'un IntelliTAG sur une porte ou un garage coulissant.
+
+### Modifié
+
+- Ajout d'une prise DIO en mode local : même déroulé que sur myfox.me.
+- Pare-feu manuel : une adresse partagée peut être inscrite par deux foyers.
+- Alertes : objets et textes alignés sur ceux de myfox.me, seconde pression de détresse toujours transmise, points
+  d'alerte en rouge.
+
+### Corrigé
+
+- Courriels : tous partent désormais en HTML.
+- Retrait du support d'un IntelliTAG armé : une seule alerte ; un choc se distingue d'une ouverture.
+- Import : l'écran de fin ne disparaît plus, passage aux étapes 3 et 4 après un rejeu, une seule invitation à connecter la
+  centrale.
+- Reprise des scénarios : arrêt sur refus de la garde corrigé, état actif relu avant l'enregistrement.
+- Bandeau du haut sur deux rangées et sur téléphone, bouton « Créer un scénario » dans le cadre, rappel « Centrale non
+  reliée » sous le bandeau.
+- Réglages d'un appareil réservés au titulaire ; détecteur d'inondation limité aux sons 2 et 9 ; scénarios « simulation »
+  refusés à la création.
+- Suppression d'un compte refusée tant qu'une centrale y est rattachée.
+- Contacts d'alerte avec un numéro seul : avertissement et procédure pour recevoir les alertes par Pushover.
+- Vidage de la centrale : l'extinction de l'interrupteur arrête un vidage en cours.
+- « Applications autorisées » ne liste plus les lignes importées de myfox.me.
+
+- Sans myfox.me, la passerelle répond à la centrale comme le cloud : réponse de reprogrammation envoyée par défaut,
+  pause de 3 s au retrait d'une DIO.
+
+## [0.7.5] - 2026-12-01
+
+### Ajouté
+
+- Import en quatre étapes : connecter la centrale (suivi du rattachement en direct), importer, reconnaître les appareils,
+  valider la table. On peut aussi demander la reconnaissance des appareils juste après l'import, et rattacher la centrale
+  du foyer avant d'importer.
+- Piles des capteurs : date et durée de chaque pile, durée moyenne, date estimée du prochain changement. Nouvel écran
+  « Piles » dans Mon système et rubrique « Piles » dans les réglages de chaque appareil à piles ; un changement de piles
+  est proposé quand le niveau remonte, et rien n'est enregistré sans confirmation.
+
+### Corrigé
+
+- Ajout d'une prise DIO en mode local : elle apparaît même si la centrale l'annonce après la fin de la recherche, elle
+  accepte ON/OFF à l'accueil, la recherche dure 30 secondes comme annoncé et la prise peut être supprimée depuis stillfox.
+- Les échecs d'envoi (courriels, webhook, notifications mobiles) disent leur cause dans le journal des envois et lors
+  d'un essai ; la page des comptes d'envoi avertit quand l'expéditeur SMTP diffère de l'identifiant. Une page du journal
+  contenant un envoi sans destinataire s'affiche de nouveau.
+- Vidage de la centrale : l'écran indique avant le clic si le vidage est permis, et il couvre aussi les emplacements DIO.
+- Reconnaissance des appareils : la centrale n'apparaît plus « sans numéro » ; le bouton « Reconnaître » clignote en
+  rouge tant qu'un appareil n'a pas de numéro.
+- Caméras relayées : deux caméras d'un même foyer ne se refusent plus la liaison, et une caméra relayée n'est plus
+  prise pour une centrale en attente. Le plafond de caméras a sa rubrique dans la fiche d'un compte (administration).
+- L'import n'échoue plus quand un modèle d'appareil existe déjà sous un autre libellé.
+- « Mon compte » d'un foyer créé sur Stillfox s'ouvre vide et modifiable au lieu de « Indisponible ».
+
+## [0.7.2] - 2026-11-27
+
+### Corrigé
+
+- Aucun changement visible : correction de l'outil de mise en service du serveur.
+
+## [0.7.1] - 2026-11-27
+
+### Corrigé
+
+- L'en-tête en rail de verre n'apparaît plus sur l'accueil, et il reprend les couleurs pleines et le halo de la couleur du
+  niveau de protection prévus.
+- Administration, « Appareils en attente » : chaque centrale et chaque caméra en attente montre sa photo, dans un avatar
+  rond qui ne s'étire plus.
 
 ## [0.7.0] - 2026-11-26
 

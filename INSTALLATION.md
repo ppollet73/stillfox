@@ -315,7 +315,13 @@ en-tête de confiance. Deux réglages en dépendent, et ils valent pour les troi
   `docker-compose.yml` joint fixe le sous-réseau de son réseau interne (section `networks`, champs `subnet` et `gateway`)
   et l'adresse du site (champ `ipv4_address` du service `site`), puis déclare cette adresse par défaut dans
   `MYFOX_API_TRUSTED_PEERS` : l'API fait donc confiance au site sans réglage de votre part. Si ce sous-réseau est déjà
-  pris sur votre machine, changez-le dans le fichier, avec les adresses qui en dépendent.
+  pris sur votre machine, changez-le dans le fichier, avec les adresses qui en dépendent. Le champ `ip_range` de ce même
+  fichier réserve la moitié haute du sous-réseau aux adresses données au hasard : un conteneur recréé ne peut plus
+  prendre l'adresse fixe du site.
+- **Installation existante dont le `.env` date d'avant ce sous-réseau** : un `.env` écrit par une version antérieure peut
+  encore nommer des adresses `198.51.100.x` (`HC2_LOCAL_PEERS` ou `HC2_TRUSTED_PROXIES`). Elles ne correspondent plus au
+  réseau du compose : remplacez-les par la valeur du champ `gateway` de la section `networks` du nouveau
+  `docker-compose.yml` (`sed -i 's/198\.51\.100\.[0-9]*/<passerelle>/g' .env`), puis `docker compose down && docker compose up -d` (le réseau est recréé avec son `ip_range`).
 - **Le mot de passe de l'import myfox.me** ne circule que depuis la boucle locale ou un pair déclaré. Le serveur ne peut
   pas vérifier lui-même que la connexion du visiteur est en HTTPS : tant qu'aucun pair n'est déclaré, l'écran d'import
   répond « le serveur ne peut pas vérifier que cette connexion est protégée », **même si votre navigateur est bien en
