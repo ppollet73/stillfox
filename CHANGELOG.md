@@ -10,6 +10,42 @@ les sections des versions comprises entre celle en service (exclue) et celle vis
 affiche les notes et s'arrête sans rien couper, jusqu'à ce qu'on le relance avec `--gestes-faits`. Exemple, à ne pas recopier
 tel quel : un titre `## [0.9.0] - date`, puis `### À faire avant la mise à jour` et `- Ajoutez telle ligne au Caddyfile.`
 
+## [0.8.1] - 2026-12-07
+
+### Sécurité
+
+- Une faille de l'analyse JSON pouvait faire tomber le serveur sur une requête forgée ; elle est corrigée par une
+  montée de dépendance.
+
+### Corrigé
+
+- Administration, pare-feu : l'écran de la liste du pare-feu ne s'affichait plus quand une même adresse était connue
+  pour deux sites ; il fonctionne de nouveau.
+
+### Oublié au changelog de la 0.8.0
+
+Ces faits ont été livrés dans la 0.8.0 mais omis de son journal ; aucun code n'a changé depuis.
+
+#### Ajouté
+
+- Assistant de scénario : ce qui n'est pas prouvé reste fermé. Un périodique n'a qu'un horaire par jour, les
+  déclencheurs « température » et « capteur » sont grisés, la simulation de présence est visible mais fermée, et le
+  message du refus « bloc de scénario inconnu » est reformulé.
+
+#### Corrigé
+
+- L'écran « La séance a échoué » explique la raison d'un refus de la passerelle de sécurité (rien n'a été enregistré
+  sur myfox.me) au lieu d'un texte générique.
+- Un compte invité refusé puis validé retrouve son foyer dès la première validation et n'apparaît plus « en attente ».
+- Deux refus simultanés d'invitations n'annoncent plus deux fois le compte aux administrateurs.
+- L'annulation d'un vidage en attente après un changement de centrale se fait en une seule opération ; une erreur de
+  base n'est plus prise pour un changement de centrale.
+- Journal d'administration : deux refus de motifs différents dans la même minute ne sont plus fusionnés.
+- Écran d'installation : le refus « demande invalide » ne vaut que pour la création du premier administrateur ; quand
+  le serveur ne répond pas, l'écran le dit avec un bouton Réessayer au lieu d'annoncer « déjà un administrateur » ; le
+  message de blocage donne les deux issues (un quart d'heure, ou redémarrage du serveur).
+- « Mes groupes d'appareils » : un rechargement pendant l'envoi d'un ordre ne permet plus d'en envoyer un second.
+
 ## [0.8.0] - 2026-12-04
 
 ### Ajouté
