@@ -605,6 +605,28 @@ ces variables. Gardez votre compose tant que ce passage n'est pas décrit dans l
 | Pas de certificat, le navigateur refuse `https://exemple.fr` | `docker compose logs caddy` : nom qui ne pointe pas encore vers le serveur, port 80 ou 443 fermé ou déjà pris par un autre serveur web |
 | Connexion refusée, « Host » ou « Origin » | l'adresse publique enregistrée à l'installation ne correspond pas à celle du navigateur (Administration) |
 
+### La centrale ne se connecte pas : DNS et port 8888
+
+Une centrale arrive chez stillfox en trois temps : son DNS répond l'adresse de votre serveur, elle ouvre le port 8888, puis le
+serveur la reconnaît par son adresse MAC. Cherchez où la chaîne s'arrête, dans cet ordre.
+
+1. **Le DNS répond-il la bonne adresse ?** Depuis un appareil du même réseau que la centrale, demandez `core.steadyfox.com` et
+   `hc2.steadyfox.com` (`nslookup core.steadyfox.com`) : les deux doivent donner l'adresse de votre serveur (section 8), pas
+   `158.58.178.228`, l'adresse de Somfy. Sinon la règle DNS n'est pas prise en compte : revoyez-la, vérifiez que le DNS donné
+   par le DHCP de la box est bien celui qui porte la règle, puis débranchez et rebranchez la centrale.
+2. **myfox.me la voit-il encore ?** Si votre centrale y reste connectée, elle ne passe pas par votre DNS (ou elle s'est
+   repliée sur un DNS public, voir « Risque résiduel » en section 8) : stillfox ne la verra pas.
+3. **Le port 8888 est-il joignable depuis le réseau de la centrale ?** Depuis un appareil du même réseau, testez la connexion
+   TCP vers l'adresse du serveur, port 8888. Une connexion refusée ou sans réponse vient du pare-feu (section 8, « Pare-feu :
+   le port 8888 seulement pour les foyers ») ou d'un port non publié par Docker ; une adresse publique du foyer absente de la
+   liste du pare-feu produit le même effet. À l'inverse, ne redirigez pas le port 8888 de votre box vers une instance en mode
+   local.
+4. **La centrale est-elle rattachée ?** Une centrale n'est acceptée que depuis l'adresse publique de son domicile et avec
+   son adresse MAC (section 8) : vérifiez ces deux valeurs au rattachement, puis consultez les journaux du serveur (`docker compose logs serveur`) pour les refus de connexion.
+5. **Après un changement de foyer ou de rattachement**, attendez 30 secondes ou utilisez « Recharger la passerelle ».
+
+Vérification finale : la page « Passerelle » du site affiche la dernière trame reçue et l'état « connectée ».
+
 ### Contournement pour les versions 0.5.0 à 0.6.2 (serveur `unhealthy`)
 
 Dans le dossier d'installation (`/opt/stillfox` en mode serveur, `stillfox` dans votre dossier personnel en mode local),

@@ -10,6 +10,97 @@ les sections des versions comprises entre celle en service (exclue) et celle vis
 affiche les notes et s'arrête sans rien couper, jusqu'à ce qu'on le relance avec `--gestes-faits`. Exemple, à ne pas recopier
 tel quel : un titre `## [0.9.0] - date`, puis `### À faire avant la mise à jour` et `- Ajoutez telle ligne au Caddyfile.`
 
+## [0.9.0] - 2026-12-12
+
+### Sécurité
+
+- Les courriels d'alerte portant des noms d'appareils ne peuvent plus servir à injecter des commandes ou des en-têtes
+  dans l'envoi du courriel : la bibliothèque d'envoi est mise à jour.
+- Certaines écritures vers myfox.me (recalibrage d'un IntelliTAG, désactivation de l'autoprotection de la sirène
+  extérieure, demande de photo à une caméra) partaient même quand les écritures étaient fermées sur le serveur ; elles
+  respectent maintenant ce réglage, et une action inconnue est refusée au lieu d'être autorisée.
+- La liste des actions interdites sur myfox.me est désormais unique et vérifiée à l'identique partout.
+- Une plage d'adresses réservée de plus est refusée comme adresse publique de la centrale.
+- La raison saisie pour une prise de contrôle d'un compte refuse les caractères invisibles ou de réécriture de sens, avec
+  un message clair.
+- Le journal des erreurs du navigateur ne peut plus voir son plafond horaire contourné par une inondation d'adresses.
+- Les fichiers d'alertes de remplacement de la passerelle sont créés en lecture réservée à leur propriétaire.
+- Le déploiement refuse de copier la base si un de ses fichiers est remplacé par un lien ou un fichier inattendu.
+
+### Ajouté
+
+- Capteur TAG simple : il s'ajoute depuis le site, comme sur myfox.me, sans calibrage. Il n'est plus à déclarer comme
+  un IntelliTAG, et un TAG simple annoncé hors appairage est créé sous son propre modèle.
+- Ajout d'une prise DIO en mode local : si la centrale n'a rien envoyé depuis sa dernière connexion, elle n'annonce pas
+  le nouvel appareil ; l'écran d'attente le dit au lieu de laisser attendre sans explication.
+- Reprise depuis myfox.me : les scénarios périodiques actifs se reprennent, même avec plusieurs horaires le même jour
+  (quatre au plus). La simulation de présence reste exclue.
+- Reprise après un import : vous cochez vous-même, un par un, les scénarios à réenregistrer sur myfox.me, et l'écran dit
+  combien de réenregistrements réels votre « oui » déclenche (64 au plus). Les scénarios apportés par un premier import
+  se reprennent ensuite depuis « Mes scénarios ».
+- Tableaux du site : colonnes à la largeur de leur contenu et réglables à la souris ou au clavier (réglage mémorisé),
+  tri sur chaque colonne, recherche sans casse ni accents (une adresse MAC se trouve sans ses deux-points), et affichage
+  en cartes sur petit écran.
+- Mes alertes : un avertissement s'affiche quand aucun contact ne peut recevoir les alertes (seulement un numéro de SMS
+  ou d'appel vocal, que stillfox n'envoie pas), avec la marche à suivre pour les recevoir par Pushover.
+- Journal des trames : l'appel d'un scénario par la centrale se lit « scénario N exécuté » ou « retour du scénario N ».
+
+### Modifié
+
+- Vidage d'une centrale : le titulaire du site ne tape plus de mot de passe, il retape le nom du site ; un nom faux est
+  refusé avant tout ordre à la centrale. L'administrateur global qui n'est pas titulaire garde son mot de passe.
+- Le journal des alertes, les alertes d'un contact, les notifications du niveau de protection, le vidage, le rapport
+  d'import, la liste du pare-feu, le relevé des températures et d'autres écrans passent au tableau commun. Dans le
+  journal des alertes, le tri et la recherche ne portent que sur les alertes chargées, ce que dit une phrase sous le
+  tableau ; la liste du pare-feu gagne les colonnes « Site », « Foyer » et « Titulaire ».
+- Réglages d'un appareil, « Mode d'envoi » : une infobulle précise que les cases SMS et Appel vocal autorisent la
+  notification Pushover, et qu'aucun SMS ni appel vocal n'est envoyé.
+- Journal d'administration : le texte de fin de fenêtre ne parle plus de refus quand il n'y en a pas eu.
+- Déploiement : la coupure de service lors d'une mise à jour est raccourcie (objectif : moins de 30 secondes) ; un échec
+  de la sauvegarde ou de son contrôle après le retour du service ne coupe plus rien et est signalé.
+
+### Corrigé
+
+- Vidage d'une centrale : à la fin, les appareils du site (prises DIO comprises) sont aussi retirés de stillfox, au lieu
+  de rester listés comme « importés de myfox.me » et impossibles à supprimer. Ceux des vidages déjà terminés et non
+  réappairés depuis sont retirés de même. L'écran annonce ce retrait, rappelle qu'un appareil retiré peut être
+  réappairé par l'ajout normal et signale qu'un scénario sans réponse reste actif dans la centrale.
+- Vidage : l'écran dit « Le nom ne correspond pas » puis « Nom correct » au lieu d'un bouton grisé sans raison, et le
+  navigateur ne remplit plus ce champ avec une adresse électronique. Un nom retapé vide est refusé.
+- Reprise des scénarios : les conditions posées par la page de myfox.me (niveau « partiel », plage horaire) ne sont plus
+  perdues, le niveau de sécurité d'une action n'est plus envoyé en double, et une page dont les actions ou le
+  déclencheur ne sont pas lisibles est refusée au lieu d'être réenregistrée incomplète.
+- TAG simples classés par erreur en IntelliTAG lors de l'appairage : ils repassent au modèle « Capteur TAG », sans
+  calibrage à faire, et gardent leur nom.
+- Fin d'une alarme inondation ou panne de congélateur : elle n'est annoncée qu'aux contacts qui ont reçu le début, dans
+  les 24 heures. Une fin tardive est seulement inscrite au journal des alertes. Un redémarrage du serveur entre le début
+  et la fin n'efface plus rien, et une horloge de centrale décalée ne fausse plus ce délai.
+- L'ouverture d'un tag ne donne plus d'alerte quand la protection est désarmée et que le tag vient d'être recalibré ou
+  appairé ; armée, elle alerte toujours.
+- Une copie ancienne d'une pression de détresse n'est plus renvoyée comme un nouvel appel.
+- Piles : un changement de piles à 100 % est pris en compte au lieu d'être pris pour une valeur de démarrage.
+- Courriels d'alerte : le détecteur de mouvement est nommé comme le fait myfox.me.
+- Voyant « Secteur » : il indique secteur ou batterie d'après la dernière information de la centrale, au lieu de rester
+  « État inconnu ».
+- Une annonce d'appareil n'est plus perdue quand la centrale envoie une date fausse après un redémarrage (neuf prises DIO
+  sur neuf perdues dans un cas réel). Deux copies de la même annonce ne créent qu'un appareil.
+- Appairage : l'annonce d'une DIO d'un autre modèle que celui écouté ne fait plus échouer la séance, qui continue
+  d'attendre son appareil.
+- Historique : l'exécution inverse d'un scénario est notée « Lancement du scénario inverse de « nom » » au lieu d'un
+  second lancement anonyme.
+- Mes sites : la fiche d'un site sans statut s'ouvre et son adresse est modifiable ; Mon compte affiche l'adresse
+  électronique d'un foyer créé sur stillfox.
+- « Relier ma centrale » mène à l'étape 3 du parcours « Ajouter un site » pour le site existant, sans créer de second
+  site, et l'alerte « Redirection DNS à faire » reste affichée aux étapes 3 et 4.
+- Administration : une erreur dans une section n'abat plus toute la page ; la section touchée propose de réessayer et
+  le reste reste utilisable.
+- Un ordre de groupe renvoyé alors que le premier attend encore la réponse de la centrale est refusé au lieu d'être
+  envoyé deux fois.
+- Caméras : une adresse déclarée par deux foyers ne déplace plus l'adresse d'une caméra relayée ; les photos sont
+  limitées par un budget global de disque, les plus anciennes partant d'abord.
+- L'installation de la version 0.7.0 pouvait échouer sur Linux à cause d'un format d'empreintes refusé ; les versions
+  suivantes sortent au bon format.
+
 ## [0.8.1] - 2026-12-07
 
 ### Sécurité
