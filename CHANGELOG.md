@@ -10,6 +10,198 @@ les sections des versions comprises entre celle en service (exclue) et celle vis
 affiche les notes et s'arrête sans rien couper, jusqu'à ce qu'on le relance avec `--gestes-faits`. Exemple, à ne pas recopier
 tel quel : un titre `## [0.9.0] - date`, puis `### À faire avant la mise à jour` et `- Ajoutez telle ligne au Caddyfile.`
 
+## [0.9.4] - 2026-12-25
+
+La version publiée avant celle-ci est la 0.9.0 : la mise à jour apporte aussi les 0.9.1, 0.9.2 et 0.9.3, détaillées plus
+bas. En bref : l'import accepte les télécommandes à appui prolongé et demande sur quel site est la centrale ; la caméra
+Myfox HD s'ajoute, se règle et se regarde en direct, avec ses enregistrements ; les alertes peuvent partir par SMS Free
+Mobile ; les listes se trient et se cherchent ; les appareils sont mieux reconnus ; chaque caméra suit son site et
+l'interrupteur « Caméras » ouvre leur service.
+
+Le fichier `docker-compose.yml` permet désormais les interrupteurs « Ordres réels », « Caméras » et « Nouveaux
+appareils », éteints au départ : un administrateur les allume dans Administration > Interrupteurs. Il n'ouvre ni les
+prises DIO, ni l'écriture des scénarios dans la centrale, ni le chauffage, ni les volets : ce qui suit sur ces sujets n'y
+est pas utilisable. Tout ce qui écrit sur myfox.me demande l'interrupteur « Écritures sur myfox.me », éteint au départ.
+
+### Ajouté
+
+- **Page « Caméras »** dans « Mon système » : vos caméras, celles qui attendent leur adresse MAC et la caméra inconnue
+  proposée. Une corbeille supprime une caméra, même centrale absente ou en mode relais. L'administrateur peut aussi la
+  supprimer depuis la fiche du foyer.
+- **Enregistrements des caméras** : chacun dit de quelle caméra il vient. Ils se lisent et se téléchargent, et restent
+  dans la médiathèque jusqu'à leur expiration même quand la caméra est supprimée.
+- **Supprimer un appareil en mode local** : le titulaire retire un appareil, un à la fois, après confirmation
+  (interrupteur « Ordres réels »). Le retrait des prises DIO reste fermé avec le fichier fourni.
+- **Reprise depuis myfox.me** : après l'import, vous choisissez les appareils et les scénarios à reprendre, et le compte
+  rendu dit pour chacun ce qui s'est passé. Les simulations de présence actives et les scénarios « sur niveau » sont
+  repris. L'import lit le déclencheur, les conditions et les actions de vos scénarios sans rien y enregistrer.
+- **Mettre à jour la reconnaissance** : 24 heures après le rattachement de la centrale, Stillfox peut relire votre compte
+  myfox.me, sans rien y écrire, pour retrouver des appareils et des scénarios, à confirmer par vous.
+- **Sirènes sans numéro** : Stillfox propose un numéro quand leurs réglages les distinguent, et vous pouvez départager
+  deux sirènes identiques en changeant un réglage sur myfox.me.
+- **Détecteurs** : l'historique nomme les alarmes d'incendie, d'inondation et de décongélation ; une alarme aide à
+  retrouver le numéro d'un détecteur ; la fiche du détecteur de congélateur affiche sa dernière température.
+- **Actions sur myfox.me** : régler un appareil, un contact ou une notification, essayer un scénario ou le niveau
+  d'alarme, renommer le site, lire ce que myfox.me sait de votre site, commander, ajouter ou supprimer. Ces actions sont
+  **fermées à la livraison**, et s'ouvrent une à une après un essai réussi.
+- **Nouveaux types à l'ajout d'un appareil** : sirène extérieure, détecteur de fumée, clavier et télécommande 2 boutons
+  sont préparés mais **grisés** (« Pas encore essayé ») tant que l'administrateur ne les a pas ouverts à l'essai depuis
+  l'administration.
+- **Messages de l'administrateur** : un bandeau sur la page d'accueil des comptes choisis, avec « J'ai lu » quand une
+  lecture est attendue, et un e-mail en option. À chaque nouvelle version, un bandeau des nouveautés est préparé :
+  l'administrateur le relit avant de le publier.
+- **Applications personnelles** : plusieurs par compte, chacune en accès complet ou limité à la lecture d'un seul site
+  (protection et températures), pour relier un outil domotique sans lui donner le droit de commander.
+- **Identifiants myfox.me** : enregistrés une seule fois pour 1, 3 ou 7 jours, ils servent à la reconnaissance, à la
+  reprise des scénarios et aux actions, et s'effacent d'un geste.
+- **Administration** : la place totale des enregistrements de tous les foyers est bornée (20 Gio par défaut) ; le journal
+  technique se filtre par foyer et par site et dit pourquoi un courriel n'est pas parti ou pourquoi un direct a échoué ;
+  l'adresse donnée aux téléphones se règle dans « Applications tierces ».
+- **Scénarios** : avec les prises DIO et l'écriture des scénarios ouvertes sur le serveur (le fichier fourni les laisse
+  fermées), l'ajout d'une prise DIO est guidé pas à pas et la simulation de présence se crée, se modifie et se supprime
+  avec l'assistant.
+
+### Modifié
+
+- Ajout d'un IntelliTAG : images des types d'ouvrants, passage à la suite dès que la centrale confirme le calibrage, et
+  avertissement avant d'accepter un IntelliTAG annoncé qu'il faudra calibrer.
+- Un réglage marqué « inconnu » peut être choisi puis enregistré.
+- Scénarios sur téléphone : « Annuler » et « Enregistrer » à chaque étape, choix d'une heure pour plusieurs jours d'un
+  toucher, et « Dupliquer » depuis la liste.
+- Administration : « Comptes » et « Centrales rattachées » se trient, se filtrent et se cherchent.
+- Un numéro d'appareil déduit par élimination n'est plus coché d'avance.
+- Une application limitée est retirée quand le mot de passe change, et un compte administrateur ne peut plus créer
+  d'application en accès complet.
+- L'historique dit quel appareil a été ajouté, avec son type et son nom.
+- Quand myfox.me est en panne, la connexion est réessayée toute seule. Un mot de passe n'est jamais renvoyé après un
+  refus.
+
+### Corrigé
+
+- Les alarmes et les changements de protection ne sont plus perdus quand beaucoup arrivent en même temps, et un foyer
+  bavard n'écarte plus ceux des autres.
+- Un appareil ajouté dans Stillfox envoie de nouveau ses alertes par e-mail ; ceux déjà touchés sont rattrapés à la mise
+  à jour.
+- Un IntelliTAG ajouté dans Stillfox a ses réglages : température, décalage et affichage à l'accueil.
+- La reprise d'un scénario ne perd plus ses appareils, son délai ni le scénario qu'il enchaîne ; en cas de doute, rien
+  n'est enregistré, et un envoi non vérifié est dit comme tel.
+- Une prise neuve n'est plus commandée par un scénario écrit pour une prise retirée : un tel scénario est à reprendre ou à
+  réenregistrer avant d'être lancé.
+- Une prise qui a perdu son numéro peut être supprimée.
+- Après un import myfox.me, un site n'a plus deux centrales et une centrale connectée n'est plus dite « non connectée ».
+- L'import lit les appareils d'un compte Evology sur le site Evology, et une page refusée est signalée au lieu de faire
+  proposer le retrait d'appareils.
+- Un redémarrage du serveur ne déconnecte plus les comptes connectés avec Google.
+- Sur une installation locale, une caméra du même réseau que le serveur est détectée et peut être ajoutée.
+- Caméras partagées à une même adresse : un titulaire n'en obtient plus une par sa seule adresse MAC. Un ancien
+  enregistrement dont le site ne peut pas être établi n'est plus lisible.
+- Une caméra suspendue par l'administrateur ne peut plus être retirée puis rajoutée par le titulaire.
+- Journal des trames : les mots de passe ne sont plus lisibles que par le titulaire du foyer et l'administrateur.
+- Après une déconnexion ou un changement de compte, « Précédent » ne réaffiche plus les pages de l'ancien compte.
+- Un redémarrage de la centrale est signalé dans les alertes et l'historique.
+- Après la modification d'un scénario, « Terminer » ramène à la liste.
+- Le code d'association d'un téléphone s'affiche même si l'adresse de l'API manquait à l'installation.
+
+## [0.9.3] - 2026-12-21
+
+### Ajouté
+
+- **Actions sur myfox.me** : l'administrateur règle le nombre de séances qu'un foyer peut lancer en 24 heures (6 par
+  défaut) et voit les séances de chaque foyer. Au plafond, l'écran indique le nombre et l'heure où une séance se libère.
+- **Interrupteur « Caméras »** (Administration, Interrupteurs), éteint par défaut : il ouvre ou ferme la photo, le direct,
+  les enregistrements et les réglages des caméras en mode local. Il n'est utilisable que si le serveur est lancé avec
+  l'option `--camera-local`, que le fichier `docker-compose.yml` fourni n'active pas.
+- **Vos caméras** : dans « Reconnaître mes appareils », une caméra vue depuis l'adresse de votre foyer vous est proposée ;
+  vous la nommez et l'ajoutez, ou répondez que ce n'est pas la vôtre.
+- **Administration des caméras** (fiche d'un compte, onglet « Caméras ») : accepter une caméra en attente, la suspendre et
+  la réactiver sans perdre son historique, l'autoriser d'avance par son adresse MAC, la lier à son appareil.
+
+### Modifié
+
+- Chaque caméra suit le mode de son site, et un site peut en avoir plusieurs. Après la mise à jour, une caméra dont le site
+  ne peut pas être déterminé est mise « en attente » : l'administrateur la réactive. Ses photos et enregistrements sont
+  conservés.
+- Retirer une caméra de la centrale conserve son historique.
+- La carte « Caméras » indique l'état de chaque caméra, et chaque refus dit quoi faire.
+
+### Corrigé
+
+- Deux caméras sur un même site sont distinguées ; si rien ne permet de savoir laquelle est laquelle, l'administrateur
+  les lie à leur appareil.
+- Une adresse partagée par plusieurs foyers ne propose plus ses caméras à aucun d'eux.
+- Aide : le calcul du mot de passe d'origine d'une caméra se trouve dans les « Questions fréquentes », et le lien de la
+  carte « Caméras » y mène directement.
+
+## [0.9.2] - 2026-12-19
+
+Le fichier `docker-compose.yml` fourni avec cette version ne porte ni `--orders` ni `--camera-local` : les ordres à la
+centrale (ajout et suppression d'une caméra, commande des prises, chauffage) et le service des caméras (photo, direct,
+enregistrements, réglages) décrits ci-dessous n'y sont pas utilisables.
+
+### Ajouté
+
+- **Caméra Myfox HD** : ajoutez une caméra depuis stillfox (nom et adresse MAC de l'étiquette), réglez-la (définition, vie
+  privée, vision de nuit, sensibilité, détection, son, délai et modes d'envoi par niveau de protection) et dessinez sa zone
+  de détection sur une grille. Elle se supprime après confirmation. L'enregistrement des réglages dit si la caméra les a
+  acceptés.
+- **Direct d'une caméra** : l'icône « Voir en direct » de la carte « Caméras » ouvre l'image de la caméra dans une fenêtre
+  (en mode local, pour qui a le droit d'écrire). Un bouton enregistre le direct (60 secondes au plus) et le son se coupe
+  d'un bouton.
+- **Enregistrements** : la liste des enregistrements du foyer se lit et se règle (conservation de 1, 7 ou 30 jours, 2 Go
+  au plus par foyer) ; le titulaire peut en supprimer. Une alarme de caméra peut lancer un enregistrement de 100 secondes
+  (option désactivée par défaut).
+- **Alertes par SMS Free Mobile** : chaque contact abonné Free Mobile peut enregistrer son identifiant et la clé de l'option
+  « Notifications par SMS », avec un bouton d'essai. 10 SMS par heure et par contact au plus.
+- **Reconnaître mes appareils** : un appareil annoncé par la centrale sans que vous ayez lancé d'ajout vous est proposé, et
+  vous l'acceptez ou le refusez. Les numéros d'appareils manquants sont déduits quand les relevés le permettent, à
+  confirmer d'un clic. Les détecteurs de fumée, de monoxyde, d'inondation et de congélateur se reconnaissent aussi, avec un
+  avertissement : les déclencher peut lancer une vraie alerte.
+- **Après un import** : l'étape « Bilan » propose les appareils que l'import n'a pas relus, que vous retirez un par un
+  (rien n'est coché d'avance) ; une section « Appareils retirés » permet de les remettre en service.
+- **Prises DIO et modules encastrables** : les modules encastrables se commandent comme des prises DIO ; une prise d'un
+  autre modèle annoncée pendant l'écoute vous est signalée sans faire échouer l'ajout ; le numéro de chaque prise est écrit
+  pour que son ON/OFF fonctionne.
+- **Chauffage** : une chaudière se met en marche et s'arrête depuis stillfox ; l'écran avertit qu'un radiateur à fil
+  pilote peut ne pas suivre ce mode.
+- **Médiathèque** : une photo s'ouvre en grand, avec flèches et fermeture par Échap ; le titulaire du foyer peut supprimer
+  des images, une à une ou par sélection.
+- **Tableaux** : contacts d'alerte, badges, journaux et listes de l'administration se trient par colonne, se recherchent,
+  ont des colonnes à largeur réglable et se présentent en cartes sur téléphone. Les journaux se trient sur leur contenu
+  entier.
+- **Aide** : un guide « Je débute : passer de myfox.me à stillfox, étape par étape », une entrée sur la passerelle (mode
+  relais, mode local) et un bloc qui retrouve le mot de passe d'origine d'une caméra à partir de son adresse MAC (calculé
+  dans votre navigateur, rien n'est envoyé).
+- **Alertes** : la perte radio d'un appareil n'est annoncée qu'une fois par 18 heures ; un avis « Appareil retrouvé »
+  signale son retour ; « Mes alertes » avertit quand aucun contact ne peut recevoir les alertes.
+- **Webhook** : le message gagne des champs (identifiant, incident, appareil, protection, détail d'une intrusion).
+- **Sauvegardes** : la clé de sauvegarde est créée à l'installation et montrée une seule fois, à noter pour restaurer sur
+  une autre machine.
+- **Journal technique** : conservé hors des conteneurs, pendant 14 jours au lieu de 7.
+- **Scénarios** : un scénario supprimé sur myfox.me peut être retiré de stillfox ; les scénarios lancés par appui long d'une
+  télécommande gardent leur nom après un import.
+
+### Corrigé
+
+- Les réglages d'un appareil gardent les alertes SMS et le délai de chaque niveau, et l'écran dit si la centrale n'a pas
+  confirmé l'enregistrement.
+- Le vidage d'une centrale va plus vite (246 ordres au lieu de 278) et compare le nom retapé sans les espaces autour.
+- La liaison d'une caméra n'est plus coupée à tort tant qu'elle parle ; le foyer d'une caméra à adresse partagée se choisit.
+- Un foyer dont l'identifiant n'est pas une adresse électronique peut enregistrer « Mon compte ».
+- Une centrale muette depuis 15 minutes s'affiche « absente » dans l'administration, et une erreur dans une section ne
+  fait plus tomber la page.
+- Fenêtres d'ajout d'appareil lisibles en thème sombre ; cartes des écrans d'entrée sans débordement sur téléphone.
+- Une centrale attendue par le titulaire d'un autre foyer n'est plus liée ailleurs sans avertissement.
+
+## [0.9.1] - 2026-12-16
+
+### Corrigé
+
+- L'import d'un foyer accepte maintenant une télécommande réglée pour lancer un scénario par un appui prolongé : il
+  n'est plus refusé à cause d'elle.
+- À la fin d'un import, quand la centrale attend d'être rattachée et que le foyer compte plusieurs sites, l'écran
+  demande « Sur quel site est votre centrale ? » : chaque site est affiché avec son nombre d'appareils, et rien n'est
+  rattaché sans votre confirmation. Avec un seul site, aucune question n'est posée.
+
 ## [0.9.0] - 2026-12-12
 
 ### Sécurité

@@ -64,7 +64,7 @@ vérifie aussi que `exemple.fr` et `api.exemple.fr` pointent vers l'adresse publ
 (section 6). À la fin il affiche l'adresse de l'écran d'installation et le **code d'installation** (à usage unique).
 
 Ce qu'il **ne fait pas** : il ne touche ni au pare-feu ni à la configuration du système, n'installe pas Docker, ne supprime
-jamais de données. Il vous rappelle les étapes qui restent à vous : copier la clé des sauvegardes hors du serveur, importer
+jamais de données. Il vous rappelle les étapes qui restent à vous : noter la clé des sauvegardes montrée une fois par l'écran d'installation, importer
 vos données depuis l'écran du site, rattacher et rediriger la centrale, le pare-feu (section 8).
 
 Ensuite :
@@ -152,8 +152,7 @@ install -d -m 700 /opt/stillfox/caddy /opt/stillfox/caddy/data /opt/stillfox/cad
 /opt/stillfox/
 ├── data/                       uid 10001, droits 700 : base, journaux, sauvegardes, paquets d'import
 ├── secrets/                    root, droits 700
-│   ├── cle-sauvegardes         uid 10001, droits 400 (section 3)
-│   └── generes/                uid 10001, droits 700 : clés tirées par le serveur au premier démarrage
+│   └── generes/                uid 10001, droits 700 : clés tirées par le serveur au premier démarrage, dont cle-sauvegardes (section 3)
 ├── caddy/                      root, droits 700 : certificats HTTPS (data) et état de Caddy (config)
 ├── Caddyfile                   root, droits 644 (section 6)
 ├── docker-compose.yml          root, droits 644 (fichier joint à la release)
@@ -171,17 +170,22 @@ l'uid 10001) s'ils sont absents, et n'y touche plus ensuite : le serveur les rel
 
 ## 3. La clé des sauvegardes
 
-Le serveur chiffre ses sauvegardes quotidiennes avec une clé de 64 caractères hexadécimaux. C'est la seule clé que vous créez
-(une version suivante la tirera aussi toute seule) :
+Le serveur chiffre ses sauvegardes quotidiennes avec une clé de 64 caractères hexadécimaux. **Vous n'avez rien à créer** : le
+serveur la tire au hasard à son premier démarrage, la garde dans `secrets/generes/cle-sauvegardes` (droits 600, uid 10001) et la
+relit à chaque démarrage sans jamais la remplacer. L'écran d'installation la montre **une seule fois**, à la création du compte
+administrateur : notez-la (gestionnaire de mots de passe) avant de continuer. Elle reste sur votre serveur ; elle vous sert à
+restaurer une sauvegarde sur une autre machine. Sans elle, vos sauvegardes sont illisibles.
+
+Une installation qui a déjà sa clé la garde : la mise à jour (`stillfox.sh mettre-a-jour`) copie l'ancien
+`secrets/cle-sauvegardes` dans `secrets/generes/` si elle n'y est pas, sans rien remplacer. À la main, avant de démarrer la
+nouvelle version (section 9) :
 
 ```sh
-openssl rand -hex 32 > /opt/stillfox/secrets/cle-sauvegardes
-chown 10001:10001 /opt/stillfox/secrets/cle-sauvegardes
-chmod 400 /opt/stillfox/secrets/cle-sauvegardes
+cd /opt/stillfox
+[ -e secrets/generes/cle-sauvegardes ] || install -m 600 -o 10001 -g 10001 secrets/cle-sauvegardes secrets/generes/cle-sauvegardes
 ```
 
-**Gardez une copie de ce fichier hors du serveur** (gestionnaire de mots de passe, autre machine). Sans elle, vos sauvegardes
-sont illisibles. Les clés de `secrets/generes` vivent dans le dossier d'installation : sauvegardez-le aussi (section 10).
+Les clés de `secrets/generes` vivent dans le dossier d'installation : sauvegardez-le aussi, à part des données (section 10).
 
 ## 4. Télécharger les fichiers et contrôler les empreintes
 
@@ -209,7 +213,8 @@ s'affiche jamais. Les variables utiles :
 | `HC2_LOCAL_PEERS` | adresses qui peuvent porter le mot de passe d'import sans annoncer de visiteur : l'installation locale y met la passerelle du réseau du compose, le script l'écrit (section 6 bis) |
 | `MYFOX_API_TRUSTED_PEERS` | pairs autorisés à annoncer l'adresse de leur visiteur : le site, puis le proxy (section 6 bis) |
 | `VPS_IPV4` | adresse IPv4 publique du serveur, si vous voulez que le port 8888 n'écoute que sur elle (par défaut : toutes les interfaces) |
-| `MYFOX_SITE_URL`, `HC2_PUBLIC_ORIGIN`, `HC2_PUBLIC_API_URL` | adresses publiques : **à ne pas renseigner**, elles se saisissent à l'écran d'installation ; une valeur posée ici l'emporte sur l'écran |
+| `MYFOX_SITE_URL`, `HC2_PUBLIC_ORIGIN` | adresses publiques du site : **à ne pas renseigner**, elles se saisissent à l'écran d'installation ; une valeur posée ici l'emporte sur l'écran |
+| `HC2_PUBLIC_API_URL` | adresse publique de l'API (`https://api.exemple.fr`), portée par le QR code qui associe un téléphone. Elle peut se saisir à l'écran d'installation ; posez-la ici si ce n'est pas fait ou si elle change (puis `docker compose up -d`). Elle l'emporte sur l'écran ; une valeur invalide est ignorée, avec un avertissement au journal. Sans adresse, pas de QR code : l'adresse se tape dans l'application |
 | `MYFOX_ADMIN_HOURLY_CAP` | plafond de 30 actes d'administration par heure et par administrateur : `on` (par défaut) ou `off` ; toute autre valeur empêche le serveur de démarrer |
 | `STILLFOX_CENTRAL_ADDRESS` | adresse (IPv4 ou nom d'hôte) que le guide de redirection DNS affiche, avec un bouton « Copier » : chez soi, l'adresse locale de la machine ; sur un serveur, son adresse publique. Vide : le guide dit « l'adresse de votre serveur stillfox » ; valeur invalide : le site ne démarre pas |
 | `RUST_LOG` | niveau des journaux (`info` par défaut) |
@@ -514,7 +519,9 @@ chez stillfox après un cycle secteur ou quand sa connexion tombe.
 
 **Mode local : ne redirigez jamais le port 8888 de votre box vers cette instance.** Une centrale rattachée sans adresse
 publique est admise depuis toute adresse privée : rediriger le port 8888 depuis Internet l'exposerait à n'importe quel
-appareil de ces réseaux. Le port 8888 ne sert qu'à la centrale, sur votre réseau local.
+appareil de ces réseaux. La redirection ne se limite pas à la centrale : derrière Docker (surtout Docker Desktop), un
+visiteur d'Internet peut apparaître avec une adresse privée, et passer pour un appareil de votre réseau local. Le port 8888
+ne sert qu'à la centrale et aux caméras, sur votre réseau local.
 
 Vérification côté stillfox : la dernière trame reçue s'affiche dans la page « Passerelle » du site, et l'état de la centrale y
 passe à « connectée ».
@@ -538,6 +545,71 @@ table inet stillfox {
 Ajoutez une adresse entre les accolades à chaque nouveau foyer, puis relancez le serveur pour qu'il relise la liste. Vérifiez depuis
 une machine extérieure que le port 8888 est refusé.
 
+## Ordres à la centrale et caméras : trois interrupteurs, éteints au départ
+
+stillfox peut commander votre centrale, servir vos caméras et lui ajouter des appareils, mais **rien de cela n'est actif à
+l'installation** : trois interrupteurs sont éteints, et rien ne part vers une centrale ni une caméra tant que vous ne les
+avez pas allumés. Une mise à jour ne les allume pas non plus.
+
+Pour les allumer : connectez-vous avec le compte administrateur, ouvrez **Administration > Interrupteurs**, allumez celui
+que vous voulez et confirmez avec votre mot de passe. Vous pouvez l'éteindre de la même façon à tout moment.
+
+| Interrupteur | Ce qu'il permet, une fois allumé |
+|---|---|
+| **« Ordres réels »** | les ordres partent vraiment vers la centrale, en particulier le changement de niveau de protection (armer, désarmer) |
+| **« Caméras »** | photo, direct, enregistrements et réglages des caméras |
+| **« Nouveaux appareils »** | ajouter à la centrale une caméra, un détecteur ou un capteur, un badge, une télécommande, un lecteur de badges, une sirène intérieure ou un module de chauffage ; il faut aussi « Ordres réels ». Ajouter un module de chauffage ne permet pas de le commander : le chauffage reste fermé |
+
+Les trois ne concernent qu'un site en **mode local** (réglé sur la page « Passerelle » du site). En mode relais, c'est
+toujours Somfy (myfox.me) qui commande la centrale et sert les caméras.
+
+**« Ordres réels » vaut pour tout le serveur.** Une fois allumé, chaque membre qui en a le droit peut armer et désarmer
+l'alarme, dans chaque foyer en mode local, y compris avec une application personnelle reliée à stillfox.
+
+**N'allumez « Nouveaux appareils » que le temps d'un ajout, puis éteignez-le.** Un badge ou une télécommande inscrits
+dans la centrale gardent leur accès même après un changement de mot de passe : si quelqu'un entre dans votre compte
+pendant que l'interrupteur est allumé, il peut inscrire les siens. Il vaut lui aussi pour tout le serveur. Il sert
+également à désactiver ou à supprimer un badge (un badge perdu, par exemple) : rallumez-le pour cela.
+
+Tant qu'il est allumé, une application personnelle du titulaire du foyer peut elle aussi ajouter un appareil (badge,
+télécommande, caméra…) ou supprimer un badge, et un membre administrateur du foyer peut désactiver ou réactiver un badge.
+
+**Vérifiez les trois interrupteurs après une mise à jour**, ou après avoir repris la copie d'une base venue d'un autre
+serveur : un interrupteur qui était allumé dans cette base reste allumé. Éteignez ceux que vous ne voulez pas.
+
+Le fichier `docker-compose.yml` fourni **n'ouvre pas** les autres interrupteurs : prises DIO, scénarios, chauffage, volets,
+heure de la centrale et vidage restent fermés.
+
+**Après un ajout, remettez l'alarme vous-même.** Plusieurs ajouts demandent de désarmer l'alarme avant de commencer
+(télécommande, IntelliTAG, sirène intérieure, badge, capteur…). stillfox ne la remet pas tout seul : elle peut rester
+désarmée, que l'ajout ait réussi ou non. C'est vrai aussi pour une prise DIO, dont l'ajout n'est pourtant **pas
+ouvert** : si l'assistant vous a proposé de désarmer l'alarme et que vous l'avez fait, remettez l'alarme.
+
+Ces possibilités viennent des lignes `--orders`, `--camera-local` et `--allow-new-devices` du `docker-compose.yml`. Avec
+`stillfox.sh mettre-a-jour`, une installation déjà faite les reçoit toute seule, avec le nouveau fichier ; votre `.env`,
+votre `docker-compose.override.yml` et vos données ne sont pas modifiés. À la main, elles arrivent en remplaçant le fichier
+(section 9). Si votre `docker-compose.override.yml` contient une ligne `command:` pour le serveur, elle remplace celle du
+fichier fourni : ajoutez-y vous-même ces trois lignes.
+
+## Utiliser une caméra
+
+Il faut :
+
+- une caméra **Myfox HD** (modèle VI-0110), sur le réseau de votre domicile, c'est-à-dire le même que la centrale ;
+- la caméra doit pouvoir joindre votre serveur sur le **port 8888**, comme la centrale. Chez vous, la règle DNS de la
+  section 8 l'y amène ; pour un serveur sur Internet, le pare-feu doit autoriser l'adresse publique de votre domicile ;
+  en installation locale, la caméra et la machine sont sur le même réseau. N'ouvrez jamais le port 8888 de votre box
+  depuis Internet ;
+- aucun autre port à ouvrir pour la caméra ;
+- le site de la caméra en **mode local** et l'interrupteur **« Caméras »** allumé ;
+- la caméra acceptée dans stillfox : quand elle se présente depuis votre domicile, elle est proposée dans « Reconnaître mes
+  appareils », ou l'administrateur l'autorise d'avance par son adresse MAC (écrite sur son étiquette) ;
+- pour une caméra que la centrale ne connaît pas encore : « Ajouter une caméra », avec les interrupteurs
+  **« Ordres réels »** et **« Nouveaux appareils »** allumés le temps de l'ajout.
+
+Ne retirez pas la ligne `--relay-upstream` du `docker-compose.yml`. Sans elle, hors installation locale (`--mode local`),
+**aucune caméra n'est servie**, même depuis une adresse publique enregistrée.
+
 ## 9. Mettre à jour vers une nouvelle version (à la main)
 
 Le script le fait pour vous (`sudo bash stillfox.sh mettre-a-jour`, voir plus haut) ; voici la même chose à la main.
@@ -559,7 +631,10 @@ docker compose stop
 cp -a data data.avant-0.4.1
 ```
 
-4. Téléchargez `docker-compose.yml` et `empreintes.sha256` de la nouvelle release, contrôlez-les (même commande qu'à la section 4).
+4. Si votre installation date d'avant ce changement (clé dans `secrets/cle-sauvegardes`, hors de `secrets/generes`), copiez
+   la clé là où le nouveau compose la cherche (commande de la section 3). Le script le fait seul. Gardez l'ancien fichier : un
+   retour arrière en a besoin.
+   Téléchargez `docker-compose.yml` et `empreintes.sha256` de la nouvelle release, contrôlez-les (même commande qu'à la section 4).
    Gardez l'ancien fichier compose (`mv docker-compose.yml docker-compose.yml.avant-0.4.1`) avant de mettre le nouveau à sa place :
    c'est lui qui désigne les images de la nouvelle version par leur empreinte.
 5. Tirez les images, faites le même contrôle des empreintes qu'à la section 7 (la boucle `for nom in serveur site`, avec le
@@ -583,7 +658,7 @@ ces variables. Gardez votre compose tant que ce passage n'est pas décrit dans l
 
 ## 10. Sauvegardes
 
-- Le serveur écrit **chaque jour une sauvegarde chiffrée** dans `data/sauvegardes` (clé : `cle-sauvegardes`).
+- Le serveur écrit **chaque jour une sauvegarde chiffrée** dans `data/sauvegardes` (clé : `secrets/generes/cle-sauvegardes`).
 - Les paquets d'import (`data/paquets`) sont des copies lisibles de vos données myfox.me.
 - Copiez régulièrement `/opt/stillfox/data` **hors du serveur** avec l'outil de votre choix (restic, borg, rsync…), ainsi que
   `secrets/` (les clés générées par le serveur y sont : sans elles, les réglages enregistrés ne s'ouvrent plus), que vous gardez
@@ -598,7 +673,7 @@ ces variables. Gardez votre compose tant que ce passage n'est pas décrit dans l
 | Le code d'installation est introuvable | `docker compose logs serveur \| grep 'installation code'` ; il est écrit à chaque démarrage tant qu'aucun compte n'existe ; il change à chaque redémarrage |
 | L'écran d'installation refuse le code | code d'un démarrage précédent, ou trop d'essais : redémarrez le serveur (`docker compose restart serveur`) et relisez le code |
 | Le serveur ne démarre pas, erreur d'écriture | `data` ou `secrets/generes` n'appartient pas à l'uid 10001 ou n'est pas en 700 |
-| Erreur sur la clé de sauvegarde | fichier absent, pas en 400, ou propriétaire différent de 10001 |
+| Erreur sur la clé de sauvegarde | `secrets/generes/cle-sauvegardes` pas en 600 ou propriétaire différent de 10001 (après une mise à jour à la main : section 3) |
 | Le serveur reste `unhealthy` dès la première installation, le journal dit `MYFOX_API_CLIENT_ID is not set or empty` | les versions 0.5.0 à 0.6.2 ne tiraient pas leurs clés secrètes : aucune installation à vide n'y aboutissait. **Mettez à jour en 0.6.3** : le serveur tire alors lui-même ses clés et relit celles que vous auriez posées. `mettre-a-jour` refuse de partir d'une installation en panne : appliquez d'abord le contournement ci-dessous, puis `sudo bash stillfox.sh mettre-a-jour` (ou la section 9) ; ou, si vous n'avez encore rien saisi, refaites l'installation avec le `stillfox.sh` de la 0.6.3 |
 | Le site ne démarre pas | il attend la santé du serveur : `docker compose logs serveur` |
 | La centrale ne se connecte pas | rattachement (adresse MAC, adresse publique), redirection DNS, pare-feu 8888, attendre 30 secondes ou « Recharger la passerelle » après un changement de foyer |
